@@ -2,7 +2,7 @@
 # 放在页面同级目录，文件名固定为 data.yml
 
 # 设计容量：支持 B / KB / MB / GB / TB
-design_storage: 36gb
+design_storage: 30gb
 
 # 标题下方的说明文字，随页面宽度自动换行；留空则不显示
 sub: 本站资源按目录归档，此处汇总各仓库的占用情况
