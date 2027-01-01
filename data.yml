@@ -1,0 +1,22 @@
+# 资源目录配置
+# 放在页面同级目录，文件名固定为 data.yml
+
+# 设计容量：支持 B / KB / MB / GB / TB
+design_storage: 36gb
+
+# 标题下方的说明文字，随页面宽度自动换行；留空则不显示
+sub: 本站资源按目录归档，此处汇总各仓库的占用情况
+
+# 仓库列表：name 第一行，tip 第三行，url 用于统计体积
+# exclude 可选，填需要整体排除的顶层目录（逗号分隔）
+# size 可选，填了就优先使用，不再请求接口（如 1.31gb）
+# color 可选，不填则按默认顺序取色：蓝、灰、浅绿、浅紫…
+repo:
+  - name: 必要文件
+    url: https://github.com/oxarlly/senchin.dpdns.org
+    tip: 站点源码、配置与页面
+    exclude: source, src
+
+  - name: 资源文件
+    url: https://github.com/oxarlly/ziyu
+    tip: 音频、封面与歌词
