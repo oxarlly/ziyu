@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>资源目录</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0;}
+
+  /* 白天：白底浅色，浅橙细条 */
+  :root{
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --edge:#e6e1d8;
+    --card:#f7f5f2;
+    --card-edge:#e9e5de;
+    --text:#161514;
+    --dim:#6d6863;
+    --faint:#a6a19a;
+    --band:#f4b184;
+    --track:#f0eeea;
+    --track-edge:#e4e0d9;
+  }
+
+  /* 夜间：黑底，橙色条转青色 */
+  :root.night{
+    --bg:#000000;
+    --panel:#000000;
+    --edge:#121a1a;
+    --card:#0b0e0e;
+    --card-edge:#1b2323;
+    --text:#e9f1f2;
+    --dim:#7d8b8d;
+    --faint:#546062;
+    --band:#6ccfcf;
+    --track:#0e1414;
+    --track-edge:#1f2a2a;
+  }
+
+  html{
+    -webkit-text-size-adjust:100%;
+    background:var(--bg);
+    transition:background .6s ease;
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    padding:56px 24px 84px;
+    transition:background .6s ease;
+  }
+
+  /* ===== 主框 ===== */
+  .frame{
+    width:min(720px,100%);
+    background:var(--panel);
+    border:1px solid var(--edge);
+    overflow:hidden;
+    transition:border-color .6s ease;
+  }
+
+  /* ===== 框顶细彩条 ===== */
+  .band{
+    height:6px;
+    background:var(--band);
+    transition:background .6s ease;
+  }
+
+  /* ===== 标题 ===== */
+  .head{
+    padding:38px 34px 30px;
+    text-align:center;
+  }
+
+  .head h1{
+    font-size:clamp(24px,4.2vw,34px);
+    font-weight:800;
+    line-height:1.28;
+    letter-spacing:0.04em;
+    color:var(--text);
+  }
+
+  .clock{
+    margin-top:14px;
+    font-size:11.5px;
+    color:var(--dim);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:0.06em;
+    line-height:1.6;
+  }
+
+  /* ===== 说明文字：随宽度自然换行 ===== */
+  .sub{
+    margin-top:15px;
+    padding:0 2px;
+    text-align:center;
+    font-size:12px;
+    line-height:1.95;
+    color:var(--dim);
+    letter-spacing:0.03em;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+  }
+
+  .sub:empty{display:none;}
+
+  /* ===== 概览 ===== */
+  .overview{
+    padding:8px 34px 30px;
+  }
+
+  .ov-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+  }
+
+  .ov-t{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:0.12em;
+  }
+
+  .ov-c{
+    font-size:11px;
+    color:var(--dim);
+    letter-spacing:0.05em;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ===== 单条堆叠进度 ===== */
+  .stack{
+    display:flex;
+    height:14px;
+    background:var(--track);
+    border:1px solid var(--track-edge);
+    overflow:hidden;
+    transition:background .6s ease,border-color .6s ease;
+  }
+
+  .stack i{
+    display:block;
+    height:100%;
+    min-width:2px;
+    transition:width .6s ease;
+  }
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 24px;
+    margin-top:14px;
+  }
+
+  .legend div{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:11.5px;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:0.02em;
+  }
+
+  .legend i{
+    display:block;
+    width:8px;
+    height:8px;
+    flex:none;
+  }
+
+  /* ===== 灰色信息框 ===== */
+  .cards{
+    padding:0 34px 32px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-edge);
+    padding:17px 16px 16px;
+    transition:background .6s ease,border-color .6s ease;
+  }
+
+  .card .k{
+    font-size:10.5px;
+    color:var(--dim);
+    letter-spacing:0.1em;
+    line-height:1.5;
+    margin-bottom:8px;
+  }
+
+  .card .v{
+    font-size:23px;
+    font-weight:800;
+    color:var(--text);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.015em;
+    line-height:1.25;
+    margin-bottom:8px;
+    word-break:break-all;
+  }
+
+  .card .d{
+    font-size:10.5px;
+    color:var(--dim);
+    line-height:1.7;
+    letter-spacing:0.02em;
+  }
+
+  /* ===== 底栏 ===== */
+  .foot{
+    padding:4px 34px 22px;
+    text-align:center;
+    font-size:10px;
+    color:var(--faint);
+    letter-spacing:0.14em;
+    font-variant-numeric:tabular-nums;
+    line-height:1.8;
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width:760px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+
+  @media (max-width:560px){
+    body{padding:0;display:block;}
+    .frame{
+      width:100%;
+      min-height:100svh;
+      border:none;
+    }
+    .band{height:5px;}
+    .head{padding:32px 20px 26px;}
+    .overview{padding:4px 20px 26px;}
+    .cards{padding:0 20px 28px;grid-template-columns:minmax(0,1fr);}
+    .foot{padding:2px 20px 20px;}
+    .card .v{font-size:21px;}
+    .clock{font-size:11px;letter-spacing:0.04em;}
+  }
+</style>
+</head>
+<body>
+
+<main class="frame">
+
+  <div class="band"></div>
+
+  <header class="head">
+    <h1>您已到达资源目录</h1>
+    <div class="clock" id="clock">正在同步时间</div>
+    <div class="sub" id="sub"></div>
+  </header>
+
+  <section class="overview">
+    <div class="ov-row">
+      <span class="ov-t">概览</span>
+      <span class="ov-c" id="cap">设计容量</span>
+    </div>
+    <div class="stack" id="stack"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="cards" id="cards"></section>
+
+  <footer class="foot" id="foot">日出 --:-- | 日落 --:--</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 数据来源：当前目录下的 data.yml；读不到时用下面这份默认配置 */
+  var DEFAULT_YAML = [
+    '# 设计容量',
+    'design_storage: 36gb',
+    '',
+    '# 标题下方的说明文字，随页面宽度自动换行',
+    'sub: 本站资源按目录归档，此处汇总各仓库的占用情况',
+    '',
+    'repo:',
+    '  - name: 必要文件',
+    '    url: https://github.com/oxarlly/senchin.dpdns.org',
+    '    tip: 站点源码、配置与页面',
+    '    exclude: source, src',
+    '',
+    '  - name: 资源文件',
+    '    url: https://github.com/oxarlly/ziyu',
+    '    tip: 音频、封面与歌词'
+  ].join('\n');
+
+  /* 默认色：第 1 项为豆包发送键蓝，第 2 项为灰，其余用备用色 */
+  var DEFAULT_COLORS = ['#4d6bfe', '#949494', '#8fbf8b', '#b6a3c9', '#c9b79e', '#8fb8b8'];
+
+  /* 兜底坐标：仅当所有 IP 定位来源都失败时使用 */
+  var DEFAULT_LAT = 23.02;
+  var DEFAULT_LON = 113.12;
+
+  var clockEl = document.getElementById('clock');
+  var subEl = document.getElementById('sub');
+  var capEl = document.getElementById('cap');
+  var stackEl = document.getElementById('stack');
+  var legendEl = document.getElementById('legend');
+  var cardsEl = document.getElementById('cards');
+  var footEl = document.getElementById('foot');
+
+  /* ============ YAML 简析 ============ */
+  function unquote(v) {
+    v = String(v).trim();
+    if ((v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') ||
+        (v.charAt(0) === "'" && v.charAt(v.length - 1) === "'")) {
+      return v.slice(1, -1);
+    }
+    return v;
+  }
+
+  function parseYaml(text) {
+    var out = { design_storage: '', repo: [] };
+    var cur = null;
+    var lines = String(text).split(/\r?\n/);
+
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i];
+      if (!raw.trim()) continue;
+      if (/^\s*#/.test(raw)) continue;
+
+      var indented = /^\s/.test(raw);
+      var line = raw.trim();
+
+      if (line.charAt(0) === '-') {
+        cur = {};
+        out.repo.push(cur);
+        var body = line.replace(/^-\s*/, '');
+        var pm = body.match(/^([A-Za-z0-9_.\-]+)\s*:\s*(.*)$/);
+        if (pm) cur[pm[1]] = unquote(pm[2]);
+        continue;
+      }
+
+      var km = line.match(/^([A-Za-z0-9_.\-]+)\s*:\s*(.*)$/);
+      if (!km) continue;
+
+      if (indented && cur) {
+        cur[km[1]] = unquote(km[2]);
+      } else if (km[1] === 'repo') {
+        cur = null;
+      } else {
+        out[km[1]] = unquote(km[2]);
+      }
+    }
+    return out;
+  }
+
+  /* ============ 容量换算 ============ */
+  function parseStorage(str) {
+    var m = String(str).trim().toLowerCase().match(/^([\d.]+)\s*([kmgt]?b?)?$/);
+    if (!m) return 0;
+    var n = parseFloat(m[1]);
+    var u = (m[2] || 'b').replace('b', '');
+    var map = { '': 1, k: 1024, m: 1048576, g: 1073741824, t: 1099511627776 };
+    return n * (map[u] || 1);
+  }
+
+  function fmtBytes(bytes) {
+    if (!isFinite(bytes) || bytes < 0) return '—';
+    if (bytes === 0) return '0 B';
+    var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var i = 0;
+    var v = bytes;
+    while (v >= 1024 && i < units.length - 1) { v = v / 1024; i++; }
+    return (i === 0 ? v.toFixed(0) : v.toFixed(2)) + ' ' + units[i];
+  }
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ============ GitHub 体积统计 ============ */
+  function parseRepoUrl(url) {
+    var m = String(url).match(/github\.com\/([^\/\s]+)\/([^\/\s?#]+)/i);
+    if (!m) return null;
+    return { owner: m[1], repo: m[2].replace(/\.git$/i, '') };
+  }
+
+  function gh(url) {
+    return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  function measureFromGithub(target, item) {
+    var base = 'https://api.github.com/repos/' + target.owner + '/' + target.repo;
+    return gh(base).then(function (info) {
+      return gh(base + '/branches/' + info.default_branch);
+    }).then(function (br) {
+      return gh(base + '/git/trees/' + br.commit.commit.tree.sha + '?recursive=1');
+    }).then(function (tree) {
+      var size = 0;
+      var files = 0;
+      var list = tree.tree || [];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (it.type !== 'blob') continue;
+        var top = it.path.split('/')[0];
+        if (item.exclude.indexOf(top) !== -1) continue;
+        size += Number(it.size || 0);
+        files++;
+      }
+      return size;
+    });
+  }
+
+  /* ============ 状态 ============ */
+  var model = { capacity: 0, items: [] };
+
+  function applyConfig(cfg) {
+    var subText = String(cfg.sub || '').trim();
+    subEl.textContent = subText;
+    subEl.style.display = subText ? '' : 'none';
+
+    model.capacity = parseStorage(cfg.design_storage) || parseStorage('36gb');
+
+    var list = (cfg.repo || []).filter(function (r) { return r && r.name; });
+    if (!list.length) return;
+
+    model.items = list.map(function (r, idx) {
+      var ex = String(r.exclude || '').split(',').map(function (s) { return s.trim(); })
+        .filter(Boolean);
+      return {
+        name: r.name,
+        url: r.url || '',
+        tip: r.tip || '',
+        exclude: ex,
+        color: r.color || DEFAULT_COLORS[idx % DEFAULT_COLORS.length],
+        size: r.size != null && r.size !== '' ? parseStorage(r.size) : null
+      };
+    });
+
+    capEl.textContent = '设计容量：' + fmtBytes(model.capacity);
+    render();
+    fetchSizes();
+  }
+
+  function pctOf(size) {
+    if (size == null || size < 0 || !model.capacity) return null;
+    return size / model.capacity * 100;
+  }
+
+  function pctText(size) {
+    var p = pctOf(size);
+    if (p == null) return size === -1 ? '—' : '…';
+    return (p < 0.1 ? p.toFixed(2) : p.toFixed(1)) + '%';
+  }
+
+  function sizeText(size) {
+    if (size === -1) return '—';
+    if (size == null) return '…';
+    return fmtBytes(size);
+  }
+
+  /* ============ 渲染 ============ */
+  function render() {
+    stackEl.innerHTML = model.items.map(function (it) {
+      var p = pctOf(it.size);
+      var w = p == null ? 0 : Math.min(100, p);
+      return '<i style="width:' + w + '%;background:' + it.color + '"></i>';
+    }).join('');
+
+    legendEl.innerHTML = model.items.map(function (it) {
+      return '<div><i style="background:' + it.color + '"></i>' +
+        '<span style="color:' + it.color + '">' +
+        esc(it.name) + ' ' + pctText(it.size) + '</span></div>';
+    }).join('');
+
+    cardsEl.innerHTML = model.items.map(function (it) {
+      return '<div class="card">' +
+        '<div class="k">' + esc(it.name) + '</div>' +
+        '<div class="v">' + sizeText(it.size) + '</div>' +
+        '<div class="d">' + esc(it.tip) + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function loadSize(it, attempt) {
+    var target = parseRepoUrl(it.url);
+    if (!target) { it.size = -1; render(); return; }
+
+    measureFromGithub(target, it).then(function (size) {
+      it.size = size;
+      render();
+    }).catch(function () {
+      if (attempt < 2) {
+        setTimeout(function () { loadSize(it, attempt + 1); }, 2500 + attempt * 2000);
+      } else {
+        it.size = -1;
+        render();
+      }
+    });
+  }
+
+  function fetchSizes() {
+    model.items.forEach(function (it) {
+      if (it.size != null && it.size >= 0) return;
+      loadSize(it, 0);
+    });
+  }
+
+  /* ============ 时间 ============ */
+  var tzName = '';
+  try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function hhmm(minutes) {
+    if (!isFinite(minutes)) return '--:--';
+    var m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+    return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+  }
+
+  /* ============ 日出日落 ============ */
+  var sunToday = { sunrise: NaN, sunset: NaN };
+
+  function dayOfYear(d) {
+    var start = new Date(d.getFullYear(), 0, 0);
+    return Math.floor((d - start) / 86400000);
+  }
+
+  function computeSun(lat, lon, date) {
+    var rad = Math.PI / 180;
+    var doy = dayOfYear(date);
+    var gamma = 2 * Math.PI / 365 * (doy - 1 + (12 - 12) / 24);
+
+    var eqtime = 229.18 * (
+      0.000075 +
+      0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) -
+      0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma)
+    );
+
+    var decl = 0.006918 -
+      0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) -
+      0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) -
+      0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+
+    var phi = rad * lat;
+    var cosHA = Math.cos(rad * 90.833) / (Math.cos(phi) * Math.cos(decl)) -
+      Math.tan(phi) * Math.tan(decl);
+
+    if (cosHA > 1) return { polar: 'night' };
+    if (cosHA < -1) return { polar: 'day' };
+
+    var ha = Math.acos(cosHA) * 180 / Math.PI;
+    var offsetMin = localOffset(date);
+
+    return {
+      sunrise: 720 - 4 * (lon + ha) - eqtime + offsetMin,
+      sunset: 720 - 4 * (lon - ha) - eqtime + offsetMin
+    };
+  }
+
+  var coords = { lat: DEFAULT_LAT, lon: DEFAULT_LON, tz: '' };
+
+  /* 某个 IANA 时区在指定时刻相对 UTC 的分钟偏移 */
+  function tzOffset(id, date) {
+    try {
+      var dtf = new Intl.DateTimeFormat('en-US', {
+        timeZone: id,
+        hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      var parts = {};
+      dtf.formatToParts(date).forEach(function (p) { parts[p.type] = p.value; });
+      var h = parts.hour === '24' ? '00' : parts.hour;
+      var wall = Date.UTC(+parts.year, +parts.month - 1, +parts.day,
+        +h, +parts.minute, +parts.second);
+      return Math.round((wall - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 坐标所在地的时区偏移：优先取 IP 给出的时区，取不到就按经度估算 */
+  function localOffset(date) {
+    if (coords.tz) {
+      var o = tzOffset(coords.tz, date);
+      if (o !== null && isFinite(o)) return o;
+    }
+    if (isFinite(coords.lon)) return Math.round(coords.lon / 15) * 60;
+    return -date.getTimezoneOffset();
+  }
+
+  function refreshSun() {
+    var r = computeSun(coords.lat, coords.lon, new Date());
+
+    if (r.polar === 'day') {
+      sunToday = { sunrise: 0, sunset: 1440 };
+      footEl.textContent = '极昼 | 全天明亮';
+    } else if (r.polar === 'night') {
+      sunToday = { sunrise: NaN, sunset: NaN };
+      footEl.textContent = '极夜 | 全天暗夜';
+    } else {
+      sunToday = { sunrise: r.sunrise, sunset: r.sunset };
+      footEl.textContent = '日出 ' + hhmm(r.sunrise) + ' | 日落 ' + hhmm(r.sunset);
+    }
+
+    applyTheme();
+  }
+
+  function applyTheme() {
+    var d = new Date();
+    var minutes = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    var night = false;
+
+    if (!isNaN(sunToday.sunrise) && !isNaN(sunToday.sunset)) {
+      night = minutes < sunToday.sunrise || minutes > sunToday.sunset;
+    } else {
+      night = minutes < 6 * 60 || minutes >= 18 * 60;
+    }
+
+    document.documentElement.classList.toggle('night', night);
+  }
+
+  /* ============ 坐标：由出口 IP 解析 ============ */
+  var GEO_SOURCES = [
+    {
+      url: 'https://ipwho.is/',
+      parse: function (d) {
+        if (!d || d.success === false) return null;
+        return {
+          lat: Number(d.latitude),
+          lon: Number(d.longitude),
+          tz: (d.timezone && d.timezone.id) || ''
+        };
+      }
+    },
+    {
+      url: 'https://ipapi.co/json/',
+      parse: function (d) {
+        if (!d || d.error) return null;
+        return {
+          lat: Number(d.latitude),
+          lon: Number(d.longitude),
+          tz: d.timezone || ''
+        };
+      }
+    },
+    {
+      url: 'https://api.ip.sb/geoip',
+      parse: function (d) {
+        if (!d) return null;
+        return {
+          lat: Number(d.latitude),
+          lon: Number(d.longitude),
+          tz: d.timezone || ''
+        };
+      }
+    }
+  ];
+
+  function fetchJson(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) ctrl.abort();
+        reject(new Error('timeout'));
+      }, ms);
+
+      fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { return r.json(); })
+        .then(function (d) { clearTimeout(timer); resolve(d); })
+        .catch(function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+
+  /* 并行请求多个来源，谁先成功用谁；全部失败才退回默认坐标 */
+  var geoDone = false;
+
+  function locate() {
+    GEO_SOURCES.forEach(function (src) {
+      fetchJson(src.url, 5000).then(function (d) {
+        var c = src.parse(d);
+        if (!c || !isFinite(c.lat) || !isFinite(c.lon)) throw new Error('bad');
+        return c;
+      }).then(function (c) {
+        if (geoDone) return;
+        geoDone = true;
+        coords = { lat: c.lat, lon: c.lon, tz: c.tz || '' };
+        refreshSun();
+      }).catch(function () {});
+    });
+
+    /* 先渲染一次，避免长时间空白；IP 结果到达后会再修正 */
+    setTimeout(function () {
+      if (!geoDone) refreshSun();
+    }, 900);
+  }
+
+  /* ============ 每秒 ============ */
+  function tick() {
+    var d = new Date();
+    var stamp = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+
+    clockEl.textContent = tzName ? stamp + '  |  ' + tzName : stamp;
+    applyTheme();
+  }
+
+  /* ============ 启动 ============ */
+  function boot(cfg) {
+    applyConfig(cfg);
+  }
+
+  fetch('./data.yml', { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('no data.yml');
+      return r.text();
+    })
+    .then(function (text) {
+      boot(parseYaml(text));
+    })
+    .catch(function () {
+      boot(parseYaml(DEFAULT_YAML));
+    });
+
+  tick();
+  setInterval(tick, 1000);
+
+  locate();
+  setInterval(function () {
+    if (geoDone) refreshSun();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
