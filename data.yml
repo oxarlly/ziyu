@@ -20,3 +20,5 @@ repo:
   - name: 资源文件
     url: https://github.com/oxarlly/ziyu
     tip: 音频、封面与歌词
+
+home_pg: ./
