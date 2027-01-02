@@ -701,5 +701,63 @@
   }, 60000);
 })();
 </script>
+<pre id="debug" style="white-space:pre-wrap;color:#ff8080;font-size:12px"></pre>
+<script>
+(async () => {
+  const log = document.getElementById('debug');
+  const print = msg => {
+    log.textContent += msg + '\n';
+    console.log(msg);
+  };
+
+  print('UA: ' + navigator.userAgent);
+
+  try {
+    print('1. 开始请求 data.yml');
+
+    const res = await fetch('data.yml', {
+      cache: 'no-store',
+      headers: { 'Accept': 'text/plain, */*' }
+    });
+
+    print('   HTTP ' + res.status + ' | ' + res.url);
+
+    const text = await res.text();
+    print('   返回长度：' + text.length);
+    print('   前 80 字：' + text.slice(0, 80).replace(/\n/g, ' '));
+
+    if (!res.ok) throw new Error('data.yml HTTP ' + res.status);
+
+    print('2. 测试 GitHub API');
+
+    const api = await fetch(
+      'https://api.github.com/repos/oxarlly/senchin.dpdns.org',
+      {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/vnd.github+json' }
+      }
+    );
+
+    print('   GitHub HTTP ' + api.status);
+
+    if (api.status === 403 || api.status === 429) {
+      print('   → 触发限流');
+    }
+  } catch (error) {
+    print('错误：' + error.name + '：' + error.message);
+    print('完整对象：' + JSON.stringify(error, Object.getOwnPropertyNames(error)));
+  }
+
+  print('3. Service Worker 数量');
+
+  if ('serviceWorker' in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    print('   ' + registrations.length);
+    registrations.forEach(registration => registration.unregister());
+  } else {
+    print('   当前浏览器不支持');
+  }
+})();
+</script>
 </body>
 </html>
